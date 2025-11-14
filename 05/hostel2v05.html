@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Двоечка - Игра для общаги</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0f0f23;
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 0;
+        }
+
+        /* Шапка */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: rgba(25, 25, 35, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid #333;
+        }
+
+        .profile-btn {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #ff6b35, #f7931e);
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: white;
+        }
+
+        .stats-btn {
+            background: linear-gradient(45deg, #2d3748, #4a5568);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* Главный экран */
+        .main-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 65vh;
+            padding: 20px;
+            background: radial-gradient(circle at center, #1a1a2e 0%, #0f0f23 100%);
+        }
+
+        .mine-btn {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #ff6b35, #f7931e);
+            border: none;
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(255, 107, 53, 0.3);
+            transition: transform 0.2s;
+        }
+
+        .mine-btn:active {
+            transform: scale(0.95);
+        }
+
+        .balance {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #ffd700, #ff6b35);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Нижняя панель */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-around;
+            background: rgba(25, 25, 35, 0.95);
+            backdrop-filter: blur(15px);
+            padding: 12px 8px;
+            border-top: 1px solid #333;
+        }
+
+        .nav-btn {
+            flex: 1;
+            margin: 0 4px;
+            padding: 14px 8px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(45deg, #2d3748, #4a5568);
+            color: white;
+            cursor: pointer;
+            font-size: 11px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: linear-gradient(45deg, #4a5568, #2d3748);
+        }
+
+        .nav-btn.battle {
+            background: linear-gradient(45deg, #dc2626, #ef4444);
+            font-weight: bold;
+            transform: scale(1.08);
+            box-shadow: 0 4px 15px rgba(220, 38, 38, 0.3);
+        }
+
+        /* Модальные окна */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 15, 35, 0.95);
+            z-index: 1000;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 25px;
+            max-width: 420px;
+            margin: 20px auto;
+            position: relative;
+            border: 1px solid #333;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: #94a3b8;
+            font-size: 24px;
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Формы */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #334155;
+            border-radius: 12px;
+            background: #1e293b;
+            color: white;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #f7931e;
+        }
+
+        .form-input::placeholder {
+            color: #94a3b8;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(45deg, #ff6b35, #f7931e);
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .submit-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Списки */
+        .list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin: 15px 0;
+        }
+
+        .list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .list::-webkit-scrollbar-track {
+            background: #1a1a2e;
+            border-radius: 3px;
+        }
+
+        .list::-webkit-scrollbar-thumb {
+            background: #f7931e;
+            border-radius: 3px;
+        }
+
+        .list-item {
+            background: linear-gradient(45deg, #2d3748, #4a5568);
+            padding: 15px;
+            margin: 8px 0;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 1px solid #4a5568;
+            transition: all 0.3s ease;
+        }
+
+        .list-item:hover {
+            background: linear-gradient(45deg, #4a5568, #2d3748);
+            transform: translateX(5px);
+        }
+
+        /* Предметы */
+        .chest-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .chest {
+            background: #1e293b;
+            padding: 25px 15px;
+            border-radius: 15px;
+            text-align: center;
+            cursor: pointer;
+            border: 2px solid;
+            transition: transform 0.3s;
+        }
+
+        .chest:hover {
+            transform: translateY(-5px);
+        }
+
+        .chest.legendary {
+            border-color: #ffd700;
+            background: linear-gradient(45deg, #7c2d12, #dc2626);
+        }
+
+        .chest.epic {
+            border-color: #c084fc;
+            background: linear-gradient(45deg, #581c87, #7e22ce);
+        }
+
+        .chest.rare {
+            border-color: #60a5fa;
+            background: linear-gradient(45deg, #1e3a8a, #3b82f6);
+        }
+
+        .chest.common {
+            border-color: #94a3b8;
+            background: linear-gradient(45deg, #374151, #6b7280);
+        }
+
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .item {
+            background: #1e293b;
+            padding: 12px 8px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 11px;
+            border: 2px solid;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .item:hover {
+            transform: scale(1.05);
+        }
+
+        .item.selected {
+            box-shadow: 0 0 0 2px #f7931e;
+        }
+
+        .item.common { border-color: #94a3b8; background: #374151; }
+        .item.rare { border-color: #60a5fa; background: #1e3a8a; }
+        .item.epic { border-color: #c084fc; background: #581c87; }
+        .item.legendary { border-color: #ffd700; background: #7c2d12; }
+
+        .craft-btn {
+            width: 100%;
+            padding: 15px;
+            margin: 15px 0;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(45deg, #ff6b35, #f7931e);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        /* Статистика */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(45deg, #2d3748, #4a5568);
+            padding: 18px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid #4a5568;
+        }
+
+        /* Уведомления */
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(45deg, #059669, #10b981);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            z-index: 1001;
+            display: none;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(5, 150, 105, 0.3);
+        }
+
+        /* Заголовки */
+        h2 {
+            color: #f8fafc;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 24px;
+        }
+
+        h3 {
+            color: #e2e8f0;
+            margin: 15px 0 10px 0;
+            font-size: 18px;
+        }
+
+        p {
+            color: #94a3b8;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        /* Результаты действий */
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid #334155;
+        }
+    </style>
+</head>
+<body>
+    <!-- Уведомление -->
+    <div class="notification" id="notification"></div>
+
+    <!-- Шапка -->
+    <div class="header">
+        <button class="profile-btn" onclick="showModal('profileModal')">👤</button>
+        <button class="stats-btn" onclick="showModal('statsModal')">🏆 Топ игроков</button>
+    </div>
+
+    <!-- Главный экран -->
+    <div class="main-screen">
+        <button class="mine-btn" onclick="mineDvoechki()">⛏️<br>Майнить</button>
+        <div class="balance" id="balance">🪙 0</div>
+        <div id="mineResult" class="result"></div>
+    </div>
+
+    <!-- Нижняя панель -->
+    <div class="bottom-nav">
+        <button class="nav-btn" onclick="showModal('chestsModal')">🎁 Сундуки</button>
+        <button class="nav-btn" onclick="showModal('inventoryModal')">🎒 Инвентарь</button>
+        <button class="nav-btn battle" onclick="showModal('battleModal')">⚔️ Сражения</button>
+        <button class="nav-btn" onclick="showModal('achievementsModal')">🏅 Достижения</button>
+        <button class="nav-btn" onclick="showModal('roomsModal')">🏠 Список блоков</button>
+    </div>
+
+    <!-- Модальное окно регистрации -->
+    <div id="registerModal" class="modal" style="display: block;">
+        <div class="modal-content">
+            <h2>📝 Регистрация</h2>
+            <div class="form-group">
+                <input type="text" id="playerName" class="form-input" placeholder="Ваше имя" required>
+            </div>
+            <div class="form-group">
+                <input type="number" id="playerRoom" class="form-input" placeholder="Номер комнаты (5-88)" min="5" max="88" required>
+            </div>
+            <button class="submit-btn" id="registerButton">🎮 Начать играть!</button>
+        </div>
+    </div>
+
+    <!-- Модальное окно профиля -->
+    <div id="profileModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="hideModal('profileModal')">×</button>
+            <h2>👤 Профиль</h2>
+            <div class="form-group">
+                <input type="text" id="editName" class="form-input" placeholder="Имя">
+            </div>
+            <div class="form-group">
+                <input type="number" id="editRoom" class="form-input" placeholder="Комната (5-88)" min="5" max="88">
+            </div>
+            <button class="submit-btn" onclick="updateProfile()">💾 Сохранить</button>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div>🪙 Двоечек</div>
+                    <div id="profileBalance">0</div>
+                </div>
+                <div class="stat-card">
+                    <div>⚔️ Захвачено</div>
+                    <div id="profileCaptured">0</div>
+                </div>
+                <div class="stat-card">
+                    <div>❌ Промахи</div>
+                    <div id="profileFails">0</div>
+                </div>
+                <div class="stat-card">
+                    <div>⭐ Уровень</div>
+                    <div id="profileLevel">1</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно статистики -->
+    <div id="statsModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="hideModal('statsModal')">×</button>
+            <h2>🏆 Топ игроков</h2>
+            
+            <h3>💰 Самые богатые</h3>
+            <div id="richList" class="list"></div>
+            
+            <h3>⚔️ Лучшие захватчики</h3>
+            <div id="capturersList" class="list"></div>
+            
+            <h3>🎯 Самые активные</h3>
+            <div id="activeList" class="list"></div>
+        </div>
+    </div>
+
+    <!-- Модальное окно сундуков -->
+    <div id="chestsModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="hideModal('chestsModal')">×</button>
+            <h2>🎁 Сундуки</h2>
+            
+            <div class="chest-grid">
+                <div class="chest common" onclick="openChest('common')">
+                    <h3>Обычный</h3>
+                    <p>50 🪙</p>
+                    <small>Шанс на редкий: 5%</small>
+                </div>
+                <div class="chest rare" onclick="openChest('rare')">
+                    <h3>Редкий</h3>
+                    <p>150 🪙</p>
+                    <small>Шанс на эпик: 10%</small>
+                </div>
+                <div class="chest epic" onclick="openChest('epic')">
+                    <h3>Эпический</h3>
+                    <p>500 🪙</p>
+                    <small>Шанс на легендарный: 5%</small>
+                </div>
+                <div class="chest legendary" onclick="openChest('legendary')">
+                    <h3>Легендарный</h3>
+                    <p>2000 🪙</p>
+                    <small>Гарантированно 2 легендарных</small>
+                </div>
+            </div>
+            <div id="chestResult" class="result"></div>
+        </div>
+    </div>
+
+    <!-- Модальное окно инвентаря -->
+    <div id="inventoryModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="hideModal('inventoryModal')">×</button>
+            <h2>🎒 Инвентарь</h2>
+            
+            <div id="inventoryItems" class="inventory-grid"></div>
+            
+            <button class="craft-btn" onclick="showModal('craftModal')">⚗️ Крафт предметов</button>
+        </div>
+    </div>
+
+    <!-- Модальное окно крафта -->
+    <div id="craftModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="hideModal('craftModal')">×</button>
+            <h2>⚗️ Крафт</h2>
+            <p>Объедини 5 предметов одинаковой редкости для получения предмета на уровень выше!</p>
+            
+            <div id="craftItems" class="inventory-grid"></div>
+            <button class="craft-btn" onclick="craftItem()">🔨 Создать предмет!</button>
+            <div id="craftResult" class="result"></div>
+        </div>
+    </div>
+
+    <!-- Модальное окно сражений -->
+    <div id="battleModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="hideModal('battleModal')">×</button>
+            <h2>⚔️ Захват комнат</h2>
+            
+            <div class="form-group">
+                <select id="targetRoomSelect" class="form-input">
+                    <option value="">Выбери комнату для захвата</option>
+                </select>
+            </div>
+            
+            <button class="submit-btn" onclick="attackRoom()">🎯 Атаковать!</button>
+            <div id="battleResult" class="result"></div>
+            
+            <h3>🏰 Твои захваченные комнаты:</h3>
+            <div id="myCapturedRooms" class="list"></div>
+        </div>
+    </div>
+
+    <!-- Модальное окно достижений -->
+    <div id="achievementsModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="hideModal('achievementsModal')">×</button>
+            <h2>🏅 Достижения</h2>
+            <div id="achievementsList" class="list"></div>
+        </div>
+    </div>
+
+    <!-- Модальное окно списка комнат -->
+    <div id="roomsModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="hideModal('roomsModal')">×</button>
+            <h2>🏠 Список блоков</h2>
+            <div id="roomsList" class="list"></div>
+        </div>
+    </div>
+
+    <!-- Модальное окно профиля игрока -->
+    <div id="playerProfileModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="hideModal('playerProfileModal')">×</button>
+            <h2 id="playerProfileName">👤 Профиль</h2>
+            <div id="playerProfileInfo"></div>
+        </div>
+    </div>
+
+    <script>
+        // Telegram Web App
+        let tg = window.Telegram.WebApp;
+        
+        // Данные игры
+        let gameData = {
+            players: {},
+            currentPlayer: null,
+            rooms: Array.from({length: 84}, (_, i) => i + 5), // Комнаты 5-88
+            items: {
+                common: [
+                    { name: "Тапок", effect: "Защита +1" },
+                    { name: "Кружка", effect: "Доход +1" },
+                    { name: "Конспект", effect: "Атака +1" },
+                    { name: "Доширак", effect: "Здоровье +5" }
+                ],
+                rare: [
+                    { name: "Энергетик", effect: "Атака +3" },
+                    { name: "Золотой тапок", effect: "Защита +5" },
+                    { name: "Наушники", effect: "Уклонение +2" }
+                ],
+                epic: [
+                    { name: "Игровая консоль", effect: "Все характеристики +5" },
+                    { name: "Холодильник", effect: "Доход +10" },
+                    { name: "Громкая колонка", effect: "Атака +8" }
+                ],
+                legendary: [
+                    { name: "Ключ от общаги", effect: "Все характеристики +15" },
+                    { name: "Легендарный доширак", effect: "Все характеристики +20" },
+                    { name: "Золотой унитаз", effect: "Доход +25" }
+                ]
+            },
+            achievements: [
+                { id: 1, name: "💰 Первые двоечки", desc: "Накопить 100 двоечек", reward: 50, completed: false },
+                { id: 2, name: "⚔️ Начинающий воин", desc: "Захватить первую комнату", reward: 100, completed: false },
+                { id: 3, name: "🎁 Коллекционер", desc: "Открыть 10 сундуков", reward: 150, completed: false },
+                { id: 4, name: "🏰 Захватчик", desc: "Захватить 5 комнат", reward: 200, completed: false },
+                { id: 5, name: "⭐ Легенда общаги", desc: "Получить легендарный предмет", reward: 500, completed: false }
+            ]
+        };
+
+        // Инициализация игры
+        function initGame() {
+            console.log("Запуск игры...");
+            tg.expand();
+            
+            // Настраиваем кнопку регистрации ПЕРВЫМ делом
+            const registerButton = document.getElementById('registerButton');
+            registerButton.addEventListener('click', registerPlayer);
+            console.log("Кнопка регистрации настроена");
+            
+            // Настраиваем Enter в полях ввода
+            document.getElementById('playerName').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    document.getElementById('playerRoom').focus();
+                }
+            });
+            
+            document.getElementById('playerRoom').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    registerPlayer();
+                }
+            });
+            
+            loadGameData();
+            
+            if (!gameData.currentPlayer) {
+                console.log("Показываем окно регистрации");
+                showModal('registerModal');
+            } else {
+                console.log("Игрок уже зарегистрирован");
+                hideModal('registerModal');
+                updateUI();
+            }
+            
+            updateRoomSelect();
+        }
+
+        // Загрузка данных
+        function loadGameData() {
+            const saved = localStorage.getItem('dvoechka_game_data');
+            if (saved) {
+                try {
+                    const data = JSON.parse(saved);
+                    gameData.players = data.players || {};
+                    gameData.currentPlayer = data.currentPlayer;
+                    gameData.achievements = data.achievements || gameData.achievements;
+                } catch (e) {
+                    console.error("Ошибка загрузки:", e);
+                }
+            }
+        }
+
+        // Сохранение данных
+        function saveGameData() {
+            localStorage.setItem('dvoechka_game_data', JSON.stringify({
+                players: gameData.players,
+                currentPlayer: gameData.currentPlayer,
+                achievements: gameData.achievements
+            }));
+        }
+
+        // РЕГИСТРАЦИЯ ИГРОКА - ГАРАНТИРОВАННО РАБОТАЕТ
+        function registerPlayer() {
+            console.log("=== РЕГИСТРАЦИЯ НАЧАТА ===");
+            
+            const name = document.getElementById('playerName').value.trim();
+            const room = parseInt(document.getElementById('playerRoom').value);
+
+            console.log("Имя:", name, "Комната:", room);
+
+            // Проверка данных
+            if (!name) {
+                showNotification('❌ Введите ваше имя!');
+                return;
+            }
+
+            if (!room || room < 5 || room > 88) {
+                showNotification('❌ Введите номер комнаты от 5 до 88!');
+                return;
+            }
+
+            // Создаем ID игрока
+            const playerId = tg.initDataUnsafe.user?.id || 'user_' + Date.now();
+            
+            // Создаем объект игрока
+            gameData.currentPlayer = {
+                id: playerId,
+                name: name,
+                room: room,
+                dvoechki: 100,
+                inventory: [],
+                capturedRooms: [],
+                battleFails: 0,
+                chestsOpened: 0,
+                lastMine: 0,
+                achievements: []
+            };
+
+            // Сохраняем игрока
+            gameData.players[playerId] = gameData.currentPlayer;
+            saveGameData();
+            
+            console.log("Игрок создан:", gameData.currentPlayer);
+            
+            // Закрываем регистрацию и показываем игру
+            hideModal('registerModal');
+            updateUI();
+            showNotification('🎉 Добро пожаловать в игру!');
+        }
+
+        // Майнинг двоечек
+        function mineDvoechki() {
+            if (!gameData.currentPlayer) {
+                showNotification('❌ Сначала зарегистрируйтесь!');
+                return;
+            }
+
+            const now = Date.now();
+            const cooldown = 60 * 60 * 1000; // 1 час
+
+            if (now - gameData.currentPlayer.lastMine < cooldown) {
+                const remaining = Math.ceil((cooldown - (now - gameData.currentPlayer.lastMine)) / 60000);
+                showNotification(`⏳ Можно майнить через ${remaining} минут`);
+                return;
+            }
+
+            const mined = 10;
+            gameData.currentPlayer.dvoechki += mined;
+            gameData.currentPlayer.lastMine = now;
+            
+            saveGameData();
+            updateUI();
+            showNotification(`✅ Добыто ${mined} Двоечек!`);
+        }
+
+        // Открытие сундука
+        function openChest(type) {
+            if (!gameData.currentPlayer) {
+                showNotification('❌ Сначала зарегистрируйтесь!');
+                return;
+            }
+
+            const costs = {
+                common: 50,
+                rare: 150,
+                epic: 500,
+                legendary: 2000
+            };
+
+            const cost = costs[type];
+            
+            if (gameData.currentPlayer.dvoechki < cost) {
+                showNotification('❌ Недостаточно Двоечек!');
+                return;
+            }
+
+            gameData.currentPlayer.dvoechki -= cost;
+            gameData.currentPlayer.chestsOpened = (gameData.currentPlayer.chestsOpened || 0) + 1;
+
+            let item;
+            let rarity = type;
+
+            // Система шансов
+            if (type === 'common') {
+                rarity = Math.random() < 0.05 ? 'rare' : 'common';
+            } else if (type === 'rare') {
+                rarity = Math.random() < 0.1 ? 'epic' : 'rare';
+            } else if (type === 'epic') {
+                rarity = Math.random() < 0.05 ? 'legendary' : 'epic';
+            }
+
+            const availableItems = gameData.items[rarity];
+            item = availableItems[Math.floor(Math.random() * availableItems.length)];
+            item.rarity = rarity;
+
+            gameData.currentPlayer.inventory.push(item);
+            saveGameData();
+            updateUI();
+
+            document.getElementById('chestResult').innerHTML = 
+                `🎉 Получен: ${item.name} (${getRarityName(rarity)})<br>${item.effect}`;
+            
+            showNotification(`🎁 Получен ${getRarityName(rarity)} предмет!`);
+            
+            checkAchievements();
+        }
+
+        // Захват комнаты
+        function attackRoom() {
+            if (!gameData.currentPlayer) {
+                showNotification('❌ Сначала зарегистрируйтесь!');
+                return;
+            }
+
+            const targetRoom = parseInt(document.getElementById('targetRoomSelect').value);
+            
+            if (!targetRoom) {
+                showNotification('❌ Выбери комнату для захвата!');
+                return;
+            }
+
+            // Проверяем, не захвачена ли уже комната другим игроком
+            for (const playerId in gameData.players) {
+                const player = gameData.players[playerId];
+                if (player.capturedRooms.includes(targetRoom)) {
+                    showNotification('❌ Эта комната уже захвачена другим игроком!');
+                    return;
+                }
+            }
+
+            const baseChance = 0.6;
+            const inventoryBonus = gameData.currentPlayer.inventory.length * 0.02;
+            const successChance = Math.min(baseChance + inventoryBonus, 0.9);
+
+            const isSuccess = Math.random() < successChance;
+
+            if (isSuccess) {
+                gameData.currentPlayer.capturedRooms.push(targetRoom);
+                showNotification(`🎯 Комната ${targetRoom} захвачена!`);
+                document.getElementById('battleResult').innerHTML = 
+                    `✅ Комната ${targetRoom} успешно захвачена!`;
+            } else {
+                gameData.currentPlayer.battleFails++;
+                showNotification(`❌ Не удалось захватить комнату ${targetRoom}`);
+                document.getElementById('battleResult').innerHTML = 
+                    `❌ Захват комнаты ${targetRoom} провалился!`;
+            }
+
+            saveGameData();
+            updateUI();
+            updateRoomSelect();
+        }
+
+        // Крафт предметов
+        function craftItem() {
+            if (!gameData.currentPlayer) {
+                showNotification('❌ Сначала зарегистрируйтесь!');
+                return;
+            }
+
+            const selectedItems = gameData.currentPlayer.inventory.filter(item => item.selectedForCraft);
+            
+            if (selectedItems.length !== 5) {
+                showNotification('❌ Нужно выбрать 5 предметов для крафта!');
+                return;
+            }
+
+            const firstRarity = selectedItems[0].rarity;
+            const allSameRarity = selectedItems.every(item => item.rarity === firstRarity);
+
+            if (!allSameRarity) {
+                showNotification('❌ Все предметы должны быть одинаковой редкости!');
+                return;
+            }
+
+            gameData.currentPlayer.inventory = gameData.currentPlayer.inventory.filter(item => !item.selectedForCraft);
+
+            const nextRarity = getNextRarity(firstRarity);
+            if (nextRarity) {
+                const availableItems = gameData.items[nextRarity];
+                const newItem = availableItems[Math.floor(Math.random() * availableItems.length)];
+                newItem.rarity = nextRarity;
+                
+                gameData.currentPlayer.inventory.push(newItem);
+                saveGameData();
+                updateUI();
+                
+                document.getElementById('craftResult').innerHTML = 
+                    `🎉 Создан: ${newItem.name} (${getRarityName(nextRarity)})!`;
+                showNotification(`⚗️ Создан ${getRarityName(nextRarity)} предмет!`);
+            }
+
+            hideModal('craftModal');
+        }
+
+        // Обновление интерфейса
+        function updateUI() {
+            if (!gameData.currentPlayer) return;
+
+            document.getElementById('balance').textContent = `🪙 ${gameData.currentPlayer.dvoechki}`;
+            document.getElementById('editName').value = gameData.currentPlayer.name;
+            document.getElementById('editRoom').value = gameData.currentPlayer.room;
+            document.getElementById('profileBalance').textContent = gameData.currentPlayer.dvoechki;
+            document.getElementById('profileCaptured').textContent = gameData.currentPlayer.capturedRooms.length;
+            document.getElementById('profileFails').textContent = gameData.currentPlayer.battleFails;
+            document.getElementById('profileLevel').textContent = Math.floor(gameData.currentPlayer.dvoechki / 1000) + 1;
+            
+            updateInventory();
+            updateCapturedRooms();
+            updateStats();
+            updateAchievements();
+            updateRoomsList();
+        }
+
+        // Вспомогательные функции
+        function showModal(modalId) {
+            document.getElementById(modalId).style.display = 'block';
+        }
+
+        function hideModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.style.display = 'block';
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+
+        function getRarityName(rarity) {
+            const names = {
+                common: 'Обычный',
+                rare: 'Редкий',
+                epic: 'Эпический',
+                legendary: 'Легендарный'
+            };
+            return names[rarity] || 'Обычный';
+        }
+
+        function getNextRarity(currentRarity) {
+            const order = ['common', 'rare', 'epic', 'legendary'];
+            const currentIndex = order.indexOf(currentRarity);
+            return order[currentIndex + 1] || null;
+        }
+
+        // Запуск игры при загрузке страницы
+        document.addEventListener('DOMContentLoaded', initGame);
+
+        // Дополнительные функции обновления интерфейса
+        function updateInventory() {
+            const inventoryGrid = document.getElementById('inventoryItems');
+            const craftGrid = document.getElementById('craftItems');
+            
+            if (!gameData.currentPlayer.inventory || gameData.currentPlayer.inventory.length === 0) {
+                inventoryGrid.innerHTML = '<div class="item">Пусто</div>';
+                craftGrid.innerHTML = '<div class="item">Нет предметов</div>';
+            } else {
+                inventoryGrid.innerHTML = gameData.currentPlayer.inventory.map((item, index) => `
+                    <div class="item ${item.rarity}" onclick="selectForCraft(${index})">
+                        ${item.name}<br>
+                        <small>${getRarityName(item.rarity)}</small>
+                    </div>
+                `).join('');
+                
+                craftGrid.innerHTML = gameData.currentPlayer.inventory.map((item, index) => `
+                    <div class="item ${item.rarity} ${item.selectedForCraft ? 'selected' : ''}" 
+                         onclick="selectForCraft(${index})">
+                        ${item.name}<br>
+                        <small>${getRarityName(item.rarity)}</small>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function selectForCraft(index) {
+            if (!gameData.currentPlayer.inventory[index]) return;
+            gameData.currentPlayer.inventory[index].selectedForCraft = 
+                !gameData.currentPlayer.inventory[index].selectedForCraft;
+            updateInventory();
+        }
+
+        function updateRoomSelect() {
+            const select = document.getElementById('targetRoomSelect');
+            select.innerHTML = '<option value="">Выбери комнату для захвата</option>';
+            
+            if (!gameData.currentPlayer) return;
+            
+            gameData.rooms.forEach(room => {
+                if (!gameData.currentPlayer.capturedRooms.includes(room)) {
+                    select.innerHTML += `<option value="${room}">Комната ${room}</option>`;
+                }
+            });
+        }
+
+        function updateCapturedRooms() {
+            const list = document.getElementById('myCapturedRooms');
+            if (!gameData.currentPlayer || gameData.currentPlayer.capturedRooms.length === 0) {
+                list.innerHTML = '<div class="list-item">Нет захваченных комнат</div>';
+            } else {
+                list.innerHTML = gameData.currentPlayer.capturedRooms.map(room => 
+                    `<div class="list-item">🏠 Комната ${room}</div>`
+                ).join('');
+            }
+        }
+
+        function updateStats() {
+            const players = Object.values(gameData.players);
+            
+            const richList = players.sort((a, b) => b.dvoechki - a.dvoechki).slice(0, 5);
+            document.getElementById('richList').innerHTML = richList.map(player => 
+                `<div class="list-item">${player.name} - 🪙 ${player.dvoechki}</div>`
+            ).join('');
+            
+            const capturersList = players.sort((a, b) => b.capturedRooms.length - a.capturedRooms.length).slice(0, 5);
+            document.getElementById('capturersList').innerHTML = capturersList.map(player => 
+                `<div class="list-item">${player.name} - ⚔️ ${player.capturedRooms.length}</div>`
+            ).join('');
+            
+            const activeList = players.sort((a, b) => (b.chestsOpened || 0) - (a.chestsOpened || 0)).slice(0, 5);
+            document.getElementById('activeList').innerHTML = activeList.map(player => 
+                `<div class="list-item">${player.name} - 📦 ${player.chestsOpened || 0}</div>`
+            ).join('');
+        }
+
+        function updateAchievements() {
+            const list = document.getElementById('achievementsList');
+            list.innerHTML = gameData.achievements.map(ach => `
+                <div class="list-item ${ach.completed ? 'completed' : ''}">
+                    <strong>${ach.name}</strong><br>
+                    <small>${ach.desc}</small><br>
+                    <small>Награда: 🪙 ${ach.reward}</small>
+                </div>
+            `).join('');
+        }
+
+        function updateRoomsList() {
+            const list = document.getElementById('roomsList');
+            list.innerHTML = gameData.rooms.map(room => {
+                let occupant = null;
+                for (const playerId in gameData.players) {
+                    const player = gameData.players[playerId];
+                    if (player.room === room) {
+                        occupant = player;
+                        break;
+                    }
+                }
+                
+                return `
+                    <div class="list-item" onclick="showRoomOccupants(${room})">
+                        🏠 Комната ${room}
+                        ${occupant ? '👤' : '🚫'}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function showRoomOccupants(room) {
+            const occupants = Object.values(gameData.players).filter(player => player.room === room);
+            const list = document.getElementById('roomsList');
+            
+            if (occupants.length === 0) {
+                list.innerHTML += `<div class="list-item">В комнате ${room} никто не живет</div>`;
+            } else {
+                list.innerHTML += occupants.map(player => `
+                    <div class="list-item" onclick="showPlayerProfile('${player.id}')">
+                        👤 ${player.name} - 🪙 ${player.dvoechki}
+                    </div>
+                `).join('');
+            }
+        }
+
+        function showPlayerProfile(playerId) {
+            const player = gameData.players[playerId];
+            if (!player) return;
+            
+            document.getElementById('playerProfileName').textContent = `👤 ${player.name}`;
+            document.getElementById('playerProfileInfo').innerHTML = `
+                <div class="stat-card">🪙 Двоечек: ${player.dvoechki}</div>
+                <div class="stat-card">⚔️ Захвачено: ${player.capturedRooms.length}</div>
+                <div class="stat-card">🏠 Комната: ${player.room}</div>
+                <div class="stat-card">📦 Сундуков: ${player.chestsOpened || 0}</div>
+            `;
+            
+            showModal('playerProfileModal');
+        }
+
+        function updateProfile() {
+            if (!gameData.currentPlayer) return;
+            
+            const newName = document.getElementById('editName').value.trim();
+            const newRoom = parseInt(document.getElementById('editRoom').value);
+
+            if (!newName) {
+                showNotification('❌ Введите имя!');
+                return;
+            }
+
+            if (!newRoom || newRoom < 5 || newRoom > 88) {
+                showNotification('❌ Введите номер комнаты от 5 до 88!');
+                return;
+            }
+
+            gameData.currentPlayer.name = newName;
+            gameData.currentPlayer.room = newRoom;
+            saveGameData();
+            updateUI();
+            hideModal('profileModal');
+            showNotification('✅ Профиль обновлен!');
+        }
+
+        function checkAchievements() {
+            if (!gameData.currentPlayer) return;
+            
+            gameData.achievements.forEach(ach => {
+                if (ach.completed) return;
+                
+                let completed = false;
+                
+                switch(ach.id) {
+                    case 1: completed = gameData.currentPlayer.dvoechki >= 100; break;
+                    case 2: completed = gameData.currentPlayer.capturedRooms.length >= 1; break;
+                    case 3: completed = (gameData.currentPlayer.chestsOpened || 0) >= 10; break;
+                    case 4: completed = gameData.currentPlayer.capturedRooms.length >= 5; break;
+                    case 5: completed = gameData.currentPlayer.inventory.some(item => item.rarity === 'legendary'); break;
+                }
+                
+                if (completed) {
+                    ach.completed = true;
+                    gameData.currentPlayer.dvoechki += ach.reward;
+                    showNotification(`🏅 Достижение "${ach.name}" получено! +${ach.reward} 🪙`);
+                }
+            });
+            
+            saveGameData();
+            updateUI();
+        }
+    </script>
+</body>
+</html>
